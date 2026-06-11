@@ -1,0 +1,34 @@
+github:
+  token: "ghp_your_token_here"
+  owner: "your-username"
+  repo: "your-repo-name"
+  poll_interval_seconds: 30
+
+project:
+  repo_dir: "/home/user/ci-workspace"
+
+inject_files:
+  - src: "/home/user/secrets/.env"
+    dst: ".env"
+  - src: "/home/user/data/app.db"
+    dst: "data/app.db"
+
+build:
+  command: "mvn package -DskipTests -B"
+  timeout_seconds: 180
+
+start:
+  command: "java -jar target/app.jar"
+  timeout_seconds: 120
+
+health_check:
+  url: "http://localhost:8080/actuator/health"
+  interval_seconds: 3
+  max_retries: 40
+
+log:
+  max_chars: 3000
+
+cleanup:
+  reset_command: "mysql -u root -proot mydb < /home/user/seeds/reset.sql"
+  remove_injected: true
